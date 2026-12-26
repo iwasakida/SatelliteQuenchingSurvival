@@ -1,0 +1,28 @@
+=== TNG100-1 Snapshot 99 Satellite Inventory ===
+Disk free: 90.39 GiB
+Eligible satellites: 7977 across 1280 unique FoF groups
+Unique host centrals needed: 1280
+Quenched at z=0 (log sSFR_inrad < -11): 4236 (53.1%)
+
+By host log(M200/Msun) bin:
+  [12.0, 13.0): N_sat=2740, N_fof=1098, quenched_z0=23.6%
+  [13.0, 14.0): N_sat=3317, N_fof=168, quenched_z0=59.9%
+  [14.0, 16.0): N_sat=1920, N_fof=14, quenched_z0=83.3%
+
+Fetch logs:
+  GroupFirstSub.hdf5: downloaded (25.23 MB)
+  Group_M_Crit200.hdf5: downloaded (25.23 MB)
+  Group_R_Crit200.hdf5: downloaded (25.23 MB)
+  GroupPos.hdf5: downloaded (75.56 MB)
+  GroupVel.hdf5: downloaded (75.56 MB)
+  GroupNsubs.hdf5: downloaded (25.23 MB)
+  SubhaloFlag.hdf5: downloaded (4.39 MB)
+  SubhaloGrNr.hdf5: downloaded (17.50 MB)
+  SubhaloMassType.hdf5: downloaded (104.92 MB)
+  SubhaloMassInRadType.hdf5: downloaded (104.92 MB)
+  SubhaloSFR.hdf5: downloaded (17.50 MB)
+  SubhaloSFRinRad.hdf5: downloaded (17.50 MB)
+  SubhaloPos.hdf5: downloaded (52.49 MB)
+  SubhaloVel.hdf5: downloaded (52.49 MB)
+  SubhaloHalfmassRadType.hdf5: downloaded (104.92 MB)
+  merger_history.99.hdf5: downloaded (944.21 MB)

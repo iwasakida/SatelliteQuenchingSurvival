@@ -1,0 +1,17 @@
+Python: 3.12.16
+  numpy: 2.5.5
+  scipy: 1.18.1
+  pandas: 2.3.3
+  pyarrow: 27.0.0
+  h5py: 3.16.0
+  astropy: 8.0.3
+  scikit-learn: 1.9.1
+  lifelines: 0.30.3
+  scikit-survival: 0.28.0
+  matplotlib: 3.11.2
+Disk free: 91.93 GiB (min guard: 30.00 GiB)
+Existing TNG env file present: True
+TNG100-1 snapshots_api.json: 100 snapshots (snap 0 z=20.05, snap 99 z=0.0000)
+DESI BGS Group Catalog: 2 HDUs
+  HDU 0 (PRIMARY): rows=0, cols=[]
+  HDU 1 (GALAXIES): rows=2229741, cols=['TARGETID', 'RA', 'DEC', 'Z', 'L_GAL', 'ABS_MAG_R', 'VMAX', 'P_SAT', 'M_HALO', 'N_SAT', 'L_TOT', 'IGRP', 'WEIGHT', 'APP_MAG_R', 'Z_ASSIGNED_FLAG']...

@@ -1,0 +1,16 @@
+.venv/
+.env
+.env.*
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+data/raw/
+data/derived/
+*.hdf5
+*.h5
+*.fits
+*.parquet
+*.npz
+*.sqlite
+*.db

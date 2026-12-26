@@ -1,0 +1,7 @@
+step,n_subhalos,n_unique_fof_groups
+all_subhalos_snap99,4371211,3430706
+subhalo_flag_eq_1,4361030,3430626
+is_satellite_of_fof,930465,196799
+host_log_m200_ge_12.0,489959,1890
+log_mstar_tot_ge_9.0,7977,1280
+mstar_inrad_gt_0,7977,1280

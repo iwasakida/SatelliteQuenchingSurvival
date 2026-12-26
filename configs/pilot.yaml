@@ -1,0 +1,44 @@
+# Pilot & Main-ready configuration for SatelliteQuenchingSurvival (Topic 33)
+simulation:
+  name: TNG100-1
+  snapshot_z0: 99
+  box_size_ckpc_h: 75000.0
+  cosmology:
+    H0: 67.74
+    Om0: 0.3089
+    Ob0: 0.0486
+    h: 0.6774
+
+storage:
+  min_free_gib: 30.0
+  pilot_max_gb: 2.0
+  full_max_gb: 10.0
+
+selection:
+  subhalo_flag: 1
+  min_log_m200_msun: 12.0
+  min_log_mstar_msun: 9.0
+  sensitivity_min_log_mstar_msun: 9.5
+  m200_bins: [12.0, 13.0, 14.0, 16.0]
+  mstar_bins: [9.0, 9.5, 10.0, 10.5, 11.0, 13.0]
+
+survival:
+  ssfr_definition: in_rad  # SubhaloSFRinRad / SubhaloMassInRadType[:,4]
+  ssfr_zero_floor: -13.0
+  quench_log_ssfr_threshold: -11.0
+  quench_sensitivity_thresholds: [-10.5, -11.0, -11.5]
+  quench_consecutive_snaps: 2
+  competing_risk_merger_window_gyr: 0.5
+  competing_risk_sensitivity_windows_gyr: [0.25, 0.5, 1.0]
+
+pilot:
+  n_groups_target: 8
+  max_satellites: 250
+  seed: 20261225
+
+splits:
+  seed: 20261225
+  train_frac: 0.60
+  val_frac: 0.20
+  test_frac: 0.20
+  bootstrap_n: 1000

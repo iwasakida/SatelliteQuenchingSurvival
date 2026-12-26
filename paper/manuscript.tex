@@ -1,0 +1,222 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,left=21mm,right=21mm,top=20mm,bottom=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,microtype,graphicx,booktabs,amsmath}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{placeins}
+\hypersetup{
+  pdftitle={Estimating the Quenching Hazard Function of Satellite Galaxies via Survival Analysis and Competing Risks},
+  pdfauthor={Daiki Iwasaki}
+}
+\setlength{\parskip}{.3em}
+\setlength{\parindent}{1em}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{.93}
+\renewcommand{\textfraction}{.06}
+
+\title{\bfseries Estimating the Quenching Hazard Function of Satellite Galaxies\\[-.08em]
+\large Survival Analysis, Competing Risks, and Projected Phase-Space Limits in IllustrisTNG and DESI DR1}
+\author{Daiki Iwasaki}
+\date{Research draft (December 2026)}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+Understanding how rapidly satellite galaxies cease star formation after falling into groups and clusters is central to environmental galaxy evolution, yet roughly half of present-day satellites remain actively star-forming and are therefore right-censored. Using 7,826 satellite galaxies ($\log_{10}(M_\star/M_\odot) \ge 9.0$, host $\log_{10}(M_{200,\mathrm{crit}}/M_\odot) \ge 12.0$) tracked along their SubLink main progenitor branches in IllustrisTNG (TNG100-1), we formulate satellite quenching as a survival analysis and competing-risks problem. Separating 973 pre-quenched satellites (12.4\%) from the 6,853 at-risk satellites that are star-forming at host infall (3,191 post-infall quenching events; 3,662 right-censored at $z=0$), we estimate the instantaneous quenching hazard function $h(t \mid \mathbf{x})$ as a function of time since infall $t$. Nonparametric kernel-smoothed hazard estimates reveal a robust delayed-then-rapid rising shape across all eight tested threshold, aperture, and infall definitions (peak-to-early hazard ratio $1.81$--$7.71\times$; $3.66\times$ fiducially, reaching $14.0\times$ for gas-rich satellites). Competing-risks Aalen--Johansen decomposition shows that 98.2\% (3,134/3,191) of post-infall quenching events are non-merger environmental quenching, whereas only 1.8\% (57/3,191) occur within $\pm 0.5\,$Gyr of a major or minor merger. Because 4/10 covariates violate the Cox proportional hazards assumption ($p < 0.05$), non-proportional discrete-time gradient-boosted hazard modeling (\texttt{Discrete-Hazard-HGB}) and Random Survival Forests (\texttt{RSF}) decisively outperform constant-hazard, Weibull/Log-Normal AFT, and Cox-PH baselines on an unseen FoF-group-stratified held-out test set (255 groups, 1,371 at-risk satellites), achieving Uno's IPCW C-index $= 0.836$ (95\% FoF-bootstrap CI $[0.780, 0.855]$), Integrated Brier Score $= 0.0968$, mean dynamic $\mathrm{AUC}(t) = 0.928$, and $<2.1\%$ quintile calibration error across $t = 1$--$6\,$Gyr. Permutation importance identifies infall gas fraction ($\Delta C = 0.117$) and host halo mass ($\Delta C = 0.098$) as the dominant drivers, followed by infall redshift ($\Delta C = 0.053$) and black hole mass ($\Delta C = 0.038$). Projecting from full 3D infall properties (F1) to $z=0$ 3D phase space (F2) reduces C-index by $-0.034$, whereas projecting from 3D to observable projected phase space $(R_{\mathrm{proj}}/R_{200}, |\Delta v_{\mathrm{los}}|/\sigma)$ (F3) incurs a minimal additional loss ($\Delta C = -0.002$, C-index $= 0.800$, $z=0$ quenched AUROC $= 0.863$). Comparing against 32,163 low-redshift ($0.01 \le z \le 0.10$) satellites in the DESI DR1 BGS Group Catalog yields strong radial--halo-mass agreement within the virial radius ($R/R_{200} < 1$, Pearson $r = 0.942$), while exposing a color-dependent group-finder membership bias beyond $R_{200}$ and in the high-velocity wings ($|\Delta v|/\sigma > 1$). Two further robustness tests confirm our findings: (i) zero-shot external transfer of TNG100-1 models to a $20.5\times$ larger volume in TNG300-1 (1,550 at-risk satellites across 385 FoF groups including 25 clusters) reproduces C-index $= 0.831$ $[0.817, 0.845]$ on F1 and $0.783$ on F3 (outperforming Cox-PH at $0.791$ with non-overlapping 95\% CIs); and (ii) forward-tracking 1,974 star-forming satellites from $z=0.5$ to $z=0$ with central merger/disruption as a third competing risk ($k=3$; $\mathrm{CIF}_{\mathrm{disrupt}}(5\,\mathrm{Gyr}) = 0.074$) shows that backward $z=0$ tracking underestimates cumulative quenching by only $-3.4$ percentage points ($0.622$ vs.\ $0.656$).
+\end{abstract}
+\noindent\textbf{Key words:} galaxies: evolution --- galaxies: groups: general --- galaxies: clusters: general --- galaxies: star formation --- methods: statistical
+
+\section{Introduction}
+Satellite galaxies residing in galaxy groups and clusters exhibit systematically higher quiescent fractions than field galaxies of comparable stellar mass, reflecting environmental mechanisms including ram-pressure stripping, circumgalactic medium starvation, and tidal interactions \citep{Wetzel2013,Donnari2021,Joshi2020}. In the influential ``delayed-then-rapid'' framework of \citet{Wetzel2013}, satellites continue forming stars normally for $2$--$4\,$Gyr after infall before quenching rapidly. However, quantifying the full time-dependent quenching rate directly from cosmological hydrodynamical simulations faces three statistical challenges: (i) roughly half of $z=0$ satellites remain star-forming and are \emph{right-censored}; (ii) a non-negligible fraction are already quiescent at host infall (\emph{pre-quenched}) and must be separated from the post-infall risk set; and (iii) multiple physical channels—environmental gas stripping/starvation versus galaxy mergers—compete to terminate star formation.
+
+Furthermore, in real spectroscopic surveys such as DESI, neither the true 3D orbital history nor the infall gas reservoir is observable; observers instead rely on projected phase-space (PPS) coordinates $(R_{\mathrm{proj}}/R_{200}, |\Delta v_{\mathrm{los}}|/\sigma)$ \citep{Oman2016,Rhee2017}. In this work, we apply modern survival analysis and competing-risks methodology to IllustrisTNG (TNG100-1 and TNG300-1; \citealt{Nelson2019}) under strict Friends-of-Friends (FoF) group-independent validation to (1) directly estimate the conditional quenching hazard function $h(t \mid \mathbf{x})$ without assuming proportional hazards, (2) decompose environmental versus merger-associated quenching via competing risks, (3) quantify the exact information loss from 3D infall physics to observable PPS, (4) audit observational consistency against the DESI DR1 Bright Galaxy Survey (BGS) Group Catalog, and (5) verify generalization across simulation volume/resolution (TNG300-1) and quantify backward-tracking survivor bias via a forward-tracked $z=0.5 \to 0$ cohort.
+
+\section{Data and Definitions}
+\subsection{IllustrisTNG (TNG100-1) Satellite Sample}
+From TNG100-1 Snapshot 99 ($z=0$, Planck 2015 cosmology: $h=0.6774$, $\Omega_m=0.3089$, $L_{\mathrm{box}}=75\,\mathrm{cMpc}/h$), we select cosmological subhalos (\texttt{SubhaloFlag} $= 1$) that are satellites (\texttt{SubfindID} $\neq$ \texttt{GroupFirstSub}) of host halos with $\log_{10}(M_{200,\mathrm{crit}}/M_\odot) \ge 12.0$ and stellar mass $\log_{10}(M_{\star,\mathrm{tot}}/M_\odot) \ge 9.0$ with positive aperture stellar mass within $2 R_{1/2,\star}$. This yields 7,977 eligible satellites across 1,280 unique FoF groups. Using the IllustrisTNG Web API, we retrieve individual SubLink main progenitor branches (MPBs; \citealt{RodriguezGomez2015}) for all eligible satellites and their 1,280 host centrals (9,140 valid MPBs retrieved; 117 unlinked 404s; zero transfer errors), yielding 7,826 satellites with complete histories.
+
+\subsection{Infall Time, Pre-Quenched Separation, Censoring, and Competing Risks}
+For each satellite, we define the fiducial host infall time $t_{\mathrm{infall}}$ as the cosmic age of the first snapshot at which the satellite shares the same FoF group as the main progenitor branch of its $z=0$ host central. Star formation activity is measured via $\log_{10}(\mathrm{sSFR}_{\mathrm{inrad}}/\mathrm{yr}^{-1})$ within $2 R_{1/2,\star}$, floored at $-13.0$ when $\mathrm{SFR}=0$.
+\begin{itemize}
+    \item \textbf{Pre-quenched separation}: Satellites already satisfying $\log_{10}\mathrm{sSFR} < -11.0$ at $t_{\mathrm{infall}}$ (973 galaxies; 12.4\%) are excluded from the post-infall risk set and analyzed separately (Figure~\ref{fig:sample}).
+    \item \textbf{Quenching event and right-censoring}: Among the 6,853 at-risk satellites that are star-forming at infall, a quenching event ($\delta_i = 1$; 3,191 galaxies, 46.6\%) occurs at the first post-infall snapshot where $\log_{10}\mathrm{sSFR} < -11.0$ for at least two consecutive snapshots and remains quenched at $z=0$, giving survival time $T_i = t_{\mathrm{quench},i} - t_{\mathrm{infall},i}$. Satellites still star-forming at $z=0$ (3,662 galaxies, 53.4\%, including 225 transient-dip/rejuvenated systems) are right-censored ($\delta_i = 0$) with $T_i = t(z=0) - t_{\mathrm{infall},i}$.
+    \item \textbf{Competing risks}: Post-infall quenching events are partitioned into \emph{environmental} ($k=1$; no major or minor merger within $\pm 0.5\,$Gyr of $t_{\mathrm{quench}}$ in the TNG Merger History catalog; 3,134 events) and \emph{merger-associated} ($k=2$; major $\mu > 1/4$ or minor $1/10 < \mu \le 1/4$ merger within $\pm 0.5\,$Gyr; 57 events).
+\end{itemize}
+All boundary cases (pre-quenched, right-censoring, transient dips/rejuvenation, splashback first vs.\ last infall, competing-risk boundaries, and periodic box wrapping) were verified with automated unit tests prior to full-sample extraction.
+
+\subsection{FoF-Stratified Splitting and Test-Set Protection}
+To prevent environmental data leakage between satellites sharing the same host halo, we partition the 1,277 valid FoF groups into Train (60\%: 4,605 satellites / 766 FoF; 4,068 at-risk), Validation (20\%: 1,642 satellites / 256 FoF; 1,414 at-risk), and Held-out Test (20\%: 1,579 satellites / 255 FoF; 1,371 at-risk), stratified by host $\log_{10}(M_{200}/M_\odot)$ bin ($[12,13)$, $[13,14)$, $[14,\infty)$). All model specifications were frozen on Train/Val before opening the Test split exactly once.
+
+\section{Methods}
+We estimate nonparametric Kaplan--Meier survival curves $S(t)$, boundary-corrected Gaussian-kernel-smoothed Nelson--Aalen hazard functions $h(t)$ (bandwidth $\sigma_t = 0.6\,$Gyr, checked at $0.4$ and $0.8\,$Gyr), and Aalen--Johansen cumulative incidence functions $\mathrm{CIF}_k(t)$. We compare seven survival models on identical FoF splits: (1) unconditional constant-hazard \texttt{Baseline-Exp}, (2) \texttt{Weibull-AFT}, (3) \texttt{LogNormal-AFT}, (4) regularized \texttt{Cox-PH}, (5) Random Survival Forests (\texttt{RSF}; \citealt{Ishwaran2008}), (6) Gradient Boosted Survival Analysis (\texttt{GBSA}), and (7) a non-proportional discrete-time hazard model (\texttt{Discrete-Hazard-HGB}) trained via person-period expansion over $0.5\,$Gyr bins with histogram gradient-boosted trees predicting $h(t_j \mid \mathbf{x}) = P(T \in [t_j, t_{j+1}) \mid T \ge t_j, \mathbf{x})$. Performance is evaluated via Uno's IPCW C-index \citep{Uno2011}, Integrated Brier Score (IBS), dynamic $\mathrm{AUC}(t)$, and quintile calibration error, with 95\% confidence intervals from 500 FoF-group cluster bootstrap resamples.
+
+To measure observational projection loss, we compare three nested feature sets on the same FoF split: \textbf{F1} (10 infall 3D/physical features: $f_{\mathrm{gas}}$, $M_{200}$, $M_\star$, $M_\star/M_{200}$, $\mathrm{sSFR}$, $z_{\mathrm{infall}}$, $M_{\mathrm{BH}}$, $r_{3\mathrm{D}}/R_{200}$, $v_r/V_{200}$, $v_t/V_{200}$), \textbf{F2} ($z=0$ 3D $r_{3\mathrm{D}}/R_{200}$, $v_{3\mathrm{D}}/V_{200}$, $M_\star$, $M_{200}$), and \textbf{F3} (observable projected phase space $R_{\mathrm{proj}}/R_{200}$ and $|\Delta v_{\mathrm{los}}|/\sigma_{1\mathrm{D}}$ including Hubble flow $H_0 \Delta d_{\mathrm{los}}$ with $\sigma_{1\mathrm{D}} = V_{200}/\sqrt{2}$, plus $z=0$ $M_\star$, $M_{200}$).
+
+\section{Results}
+
+\subsection{Delayed-then-Rapid Hazard Shapes and Definition Sensitivity}
+Figure~\ref{fig:hazard} displays the nonparametric survival and smoothed hazard curves stratified by host $M_{200}$ and infall $M_\star$. Across the full at-risk cohort ($N=6,853$), the hazard rises monotonically from $h(0.3\,\mathrm{Gyr}) = 0.062\,\mathrm{Gyr}^{-1}$ to a peak of $0.227\,\mathrm{Gyr}^{-1}$ (a $3.66\times$ increase; median survival $5.07\,$Gyr). Host mass strongly accelerates quenching: median survival drops from $8.99\,$Gyr in small groups ($\log M_{200} \in [12,13)$) to $4.53\,$Gyr in large groups ($[13,14)$) and $1.99\,$Gyr in clusters ($\ge 14$, where $h_{\mathrm{peak}} = 1.53\,\mathrm{Gyr}^{-1}$). Stratifying by infall gas fraction reveals the sharpest delayed-then-rapid contrast: gas-rich satellites (top tertile) start at $h(0.3\,\mathrm{Gyr}) = 0.014\,\mathrm{Gyr}^{-1}$ and rise $14.0\times$ (median survival $7.13\,$Gyr), whereas gas-poor satellites start $10\times$ higher ($0.143\,\mathrm{Gyr}^{-1}$; median survival $2.73\,$Gyr). Table~\ref{tab:sensitivity} confirms that this rising hazard shape persists across all eight threshold, aperture, infall, and snapshot-shift definitions (peak-to-early ratios $1.81\times$--$7.71\times$).
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity of nonparametric hazard shape across eight operational definitions (full valid sample, $N=7,826$).}
+\label{tab:sensitivity}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Definition variant & Pre-quenched (\%) & At-risk $N$ & Median $S(t)$ [Gyr] & $h(0.3\,\mathrm{Gyr})$ & $h_{\mathrm{peak}} / h(0.3)$ \\
+\midrule
+Main ($\log\mathrm{sSFR}_{\mathrm{inrad}} < -11.0$) & 12.4 & 6,853 & 5.07 & 0.062 & 3.66$\times$ \\
+Threshold $-10.5$ & 16.2 & 6,556 & 3.89 & 0.080 & 3.03$\times$ \\
+Threshold $-11.5$ & 11.2 & 6,947 & 5.56 & 0.055 & 3.88$\times$ \\
+Total aperture $\mathrm{sSFR}_{\mathrm{tot}}$ & 10.6 & 6,995 & 4.85 & 0.061 & 3.69$\times$ \\
+Infall into any halo ($\log M_{200} \ge 12$) & 6.0 & 7,357 & 5.47 & 0.036 & 7.71$\times$ \\
+Last $R_{200}$ crossing (splashback) & 25.6 & 5,821 & 3.84 & 0.134 & 1.81$\times$ \\
+Infall snapshot $-1$ shift & 11.9 & 6,892 & 5.22 & 0.053 & 4.28$\times$ \\
+Infall snapshot $+1$ shift & 13.0 & 6,812 & 4.96 & 0.072 & 3.16$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Competing Risks: Environmental vs.\ Merger-Associated Quenching}
+Aalen--Johansen cumulative incidence decomposition (Figure~\ref{fig:cr}) demonstrates that environmental quenching ($k=1$; 3,134/3,191 events, 98.2\%) overwhelmingly dominates satellite shutdown across all host masses. Merger-associated quenching ($k=2$; 57/3,191 events, 1.8\% within $\pm 0.5\,$Gyr) remains a minor channel even when widening the merger window to $\pm 1.0\,$Gyr, although cause-specific modeling shows that when it occurs, it is strongly predictable from infall mass and halo properties (Val cause-specific C-index $= 0.95$--$0.98$).
+
+\subsection{Survival Model Performance, Calibration, and Projection Loss}
+Schoenfeld residual testing on the Cox-PH model rejects the proportional hazards assumption for 4 of 10 covariates ($p < 0.05$), motivating non-proportional models. Table~\ref{tab:test} and Figure~\ref{fig:models} summarize final held-out Test performance (255 unseen FoF groups, 1,371 at-risk satellites). On F1, \texttt{Discrete-Hazard-HGB} achieves the highest C-index ($0.836$ $[0.780, 0.855]$, IBS $= 0.0968$, mean dynamic $\mathrm{AUC}(t) = 0.928$), closely followed by \texttt{RSF} (C-index $= 0.833$, IBS $= 0.0951$), both substantially outperforming \texttt{Cox-PH} ($0.811$, IBS $= 0.1147$) and \texttt{Baseline-Exp} ($0.500$, IBS $= 0.1994$). Crucially, Figure~\ref{fig:diag}(a) shows that \texttt{Discrete-Hazard-HGB} achieves $<2.1\%$ mean absolute quintile calibration error across $t = 1, 2, 4, 6\,$Gyr ($0.017, 0.016, 0.021, 0.014$), roughly $2\times$ better calibrated than \texttt{RSF} ($0.021$--$0.040$).
+
+Permutation importance on Test (Figure~\ref{fig:diag}b) ranks infall gas fraction ($f_{\mathrm{gas,infall}}$, $\Delta C = 0.117 \pm 0.008$) and host halo mass ($\log M_{200,\mathrm{infall}}$, $\Delta C = 0.098 \pm 0.006$) as the primary physical drivers, followed by infall epoch ($z_{\mathrm{infall}}$, $\Delta C = 0.053$) and black hole mass ($\log M_{\mathrm{BH,infall}}$, $\Delta C = 0.038$), while infall orbital velocities ($v_t/V_{200}, v_r/V_{200}$) provide smaller secondary gains ($\Delta C \approx 0.004$--$0.005$). Consistent with this hierarchy, restricting from F1 to $z=0$ 3D coordinates (F2) lowers C-index by $-0.034$ (to $0.802$), whereas projecting from 3D (F2) to observable PPS (F3) incurs a negligible additional drop ($\Delta C = -0.002$, C-index $= 0.800$, IBS $= 0.1176$). Across all three orthogonal projections of the Test set (4,737 views including pre-quenched satellites), a PPS classifier predicts $z=0$ quiescence with $\mathrm{AUROC} = 0.863$ and Brier score $= 0.152$.
+
+\begin{table}[t]
+\centering
+\caption{Held-out Test evaluation (255 unseen FoF groups, 1,371 at-risk satellites) across feature sets F1--F3. Brackets show 95\% FoF-cluster bootstrap confidence intervals (500 resamples).}
+\label{tab:test}
+\small
+\begin{tabular}{llcc}
+\toprule
+Feature set & Model & IPCW C-index [95\% CI] & IBS [95\% CI] \\
+\midrule
+F1 (3D + Infall) & Baseline-Exp & 0.500 [0.500, 0.500] & 0.1994 [0.175, 0.219] \\
+F1 (3D + Infall) & Weibull-AFT & 0.809 [0.747, 0.827] & 0.1127 [0.102, 0.125] \\
+F1 (3D + Infall) & LogNormal-AFT & 0.812 [0.759, 0.828] & 0.1125 [0.102, 0.123] \\
+F1 (3D + Infall) & Cox-PH & 0.811 [0.751, 0.828] & 0.1147 [0.104, 0.126] \\
+F1 (3D + Infall) & RSF & 0.833 [0.776, 0.850] & \textbf{0.0951} [0.085, 0.105] \\
+F1 (3D + Infall) & GBSA & 0.827 [0.765, 0.844] & 0.1045 [0.093, 0.117] \\
+F1 (3D + Infall) & Discrete-Hazard-HGB & \textbf{0.836} [0.780, 0.855] & 0.0968 [0.086, 0.109] \\
+\midrule
+F2 ($z=0$ 3D) & Cox-PH & 0.780 [0.719, 0.802] & 0.1300 [0.117, 0.147] \\
+F2 ($z=0$ 3D) & RSF & 0.801 [0.757, 0.820] & 0.1183 [0.104, 0.134] \\
+F2 ($z=0$ 3D) & Discrete-Hazard-HGB & 0.802 [0.756, 0.822] & 0.1190 [0.104, 0.135] \\
+\midrule
+F3 (PPS $z=0$) & Cox-PH & 0.780 [0.717, 0.801] & 0.1289 [0.116, 0.145] \\
+F3 (PPS $z=0$) & RSF & \textbf{0.800} [0.754, 0.817] & 0.1176 [0.103, 0.132] \\
+F3 (PPS $z=0$) & Discrete-Hazard-HGB & 0.799 [0.751, 0.817] & \textbf{0.1176} [0.103, 0.133] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Observational Check Against DESI DR1 BGS Group Catalog}
+We compare TNG100-1 Test PPS predictions against 32,163 low-redshift ($0.01 \le z \le 0.10$, $\log M_{\mathrm{halo}} \ge 12.0$, $\log M_\star \ge 9.0$) spectroscopic satellites across 10,722 groups in the DESI DR1 BGS Group Catalog \citep{Tinker2021}. Within the virial radius ($R_{\mathrm{proj}}/R_{200} < 1.0$), DESI and TNG100-1 display strongly consistent radial and halo-mass quenching gradients (Figure~\ref{fig:desi}; 12 radial$\times M_{200}$ bins: Pearson $r = 0.942$, $\mathrm{MAE} = 0.131$; e.g., for $\log M_{200} \in [13,14)$, $f_Q$ falls from 71.9\% to 55.1\% in DESI vs.\ 75.5\% to 48.4\% in TNG100-1). Beyond $R_{200}$ and in the high-velocity wings ($|\Delta v_{\mathrm{los}}|/\sigma > 1$), however, DESI $f_Q$ turns sharply upward toward 70--100\%, whereas TNG100-1 declines monotonically. This reversal directly reflects the color-dependent membership prior of the halo-based group finder, demonstrating that observational tests of simulation hazard models in PPS must explicitly forward-model group-finder selection functions.
+
+\subsection{External Validation on TNG300-1 and Forward-Tracked Survivor-Bias Check}
+To test whether our TNG100-1 models generalize across simulation volume, cosmic variance, and $8\times$ coarser mass resolution, we draw a FoF-stratified external validation cohort from TNG300-1 ($L_{\mathrm{box}} = 205\,\mathrm{cMpc}/h$, $\log M_\star \ge 9.5$, $\log M_{200} \ge 12.0$): 1,992 valid satellites across 385 FoF groups including 25 independent massive clusters ($\log M_{200} \ge 14.0$), yielding 1,550 at-risk satellites (846 quenching events; 442 pre-quenched, 22.2\%). Nonparametric median survival times match TNG100-1 closely ($8.96\,$Gyr in $[12,13)$, $4.95\,$Gyr in $[13,14)$, and $2.24\,$Gyr across 25 clusters with a $4.30\times$ rising hazard). Evaluated \emph{zero-shot} without retraining (Figure~\ref{fig:ext}a), TNG100-1-trained \texttt{Discrete-Hazard-HGB} achieves C-index $= 0.831$ $[0.817, 0.845]$ (IBS $= 0.1077$) and \texttt{RSF} achieves $0.831$ $[0.815, 0.846]$ on F1, outperforming \texttt{Cox-PH} ($0.791$ $[0.775, 0.807]$, IBS $= 0.1330$) with non-overlapping 95\% FoF-bootstrap confidence intervals. On observable PPS (F3), \texttt{Discrete-Hazard-HGB} achieves $0.783$ $[0.763, 0.803]$ (IBS $= 0.1222$), showing zero degradation relative to $z=0$ 3D coordinates (F2: $0.780$).
+
+To quantify survivor bias from backward $z=0$ tracking, we forward-track a FoF-intact cohort of 1,974 star-forming satellites from TNG100-1 Snapshot 67 ($z=0.50$) to Snapshot 99 ($z=0$, $\Delta t = 5.18\,$Gyr) along their SubLink main descendant branches, introducing host merger or tidal disruption prior to quenching as a third competing risk ($k=3$). Over $5.18\,$Gyr, 1,349 satellites (68.3\%) quench as distinct satellites ($k=1$), 147 (7.4\%) merge or disrupt while still star-forming ($k=3$), and 478 (24.2\%) survive to $z=0$ still star-forming ($k=0$); overall, 71.4\% (1,409/1,974) survive as distinct satellites to $z=0$. At $\Delta t = 5.0\,$Gyr (Figure~\ref{fig:ext}b), the forward Aalen--Johansen cumulative quenching incidence is $\mathrm{CIF}_{\mathrm{quench}}(5\,\mathrm{Gyr}) = 0.656$ ($\mathrm{CIF}_{\mathrm{disrupt}} = 0.074$), whereas restricting to $z=0$ survivors yields $1 - S_{\mathrm{KM}}(5\,\mathrm{Gyr}) = 0.622$—a modest survivor bias of $-0.034$ ($-3.4$ percentage points), because satellites plunging into dense halo cores both quench faster and merge earlier.
+
+\section{Limitations and Conclusions}
+While our primary TNG100-1 analysis traces surviving $z=0$ satellites backward in time, our forward-tracked $z=0.5$ competing-risks audit confirms that survivor bias is modest ($-3.4$ percentage points over $5\,$Gyr). TNG100-1 and TNG300-1 hazard curves nonetheless reflect the IllustrisTNG subgrid physics model rather than direct real-Universe ground truth.
+
+Within these well-defined boundaries, we conclude that: (1) satellite quenching in IllustrisTNG follows a robust delayed-then-rapid hazard profile ($3.7\times$ overall rise; $14\times$ for gas-rich satellites) dominated (98.2\%) by non-merger environmental quenching; (2) non-proportional discrete-time gradient-boosted hazard models outperform Cox-PH and parametric AFT baselines while maintaining $<2.1\%$ calibration error and transferring zero-shot to TNG300-1 (C-index $= 0.831$ across 385 groups / 25 clusters); (3) the main information bottleneck in observational PPS is the unobserved infall gas reservoir rather than 3D-to-2D geometric projection; and (4) DESI DR1 BGS confirms the radial--halo-mass quenching gradient inside $R_{200}$ ($r = 0.942$) while highlighting group-finder color selection biases at $R > R_{200}$ and $|\Delta v|/\sigma > 1$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig01_sample_and_prequenched.pdf}
+\caption{TNG100-1 Snapshot 99 satellite sample ($N=7,826$ valid MPBs) and pre-quenched fraction at host infall. (a) $M_\star$--$M_{200}$ distribution separated into pre-quenched, post-infall quenched, and right-censored star-forming satellites. (b) Pre-quenched fraction versus stellar mass stratified by host $M_{200}$.}
+\label{fig:sample}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig02_hazard_and_survival.pdf}
+\caption{Nonparametric Kaplan--Meier star-forming survival curves $S(t)$ (top) and Gaussian-kernel-smoothed hazard functions $h(t)$ ($\sigma_t=0.6\,$Gyr; bottom) for the 6,853 at-risk satellites, stratified by host $\log M_{200}$ (left) and infall $\log M_\star$ (right).}
+\label{fig:hazard}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig03_competing_risks_cif.pdf}
+\caption{Aalen--Johansen cumulative incidence functions $\mathrm{CIF}_k(t)$ decomposing post-infall quenching into (a) non-merger environmental quenching ($k=1$; 98.2\% of events) and (b) merger-associated quenching within $\pm 0.5\,$Gyr ($k=2$; 1.8\%).}
+\label{fig:cr}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig04_model_and_pps_comparison.pdf}
+\caption{Held-out Test comparison (255 unseen FoF groups, 1,371 at-risk satellites) of seven survival models across feature sets F1 (3D+infall), F2 ($z=0$ 3D), and F3 (observable PPS) in (a) Uno's IPCW C-index and (b) Integrated Brier Score, with 95\% FoF-cluster bootstrap intervals.}
+\label{fig:models}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig06_calibration_and_importance.pdf}
+\caption{Held-out Test diagnostics for \texttt{Discrete-Hazard-HGB}. (a) Quintile survival calibration at $t=1,2,4,6\,$Gyr (mean $|\hat{S}-S_{\mathrm{KM}}| \le 0.021$). (b) Permutation feature importance ($\Delta C$, 20 permutations). (c) Learned conditional hazard curves $h(t \mid \mathbf{x})$ (medians and interquartile bands) stratified by host $\log M_{200}$.}
+\label{fig:diag}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig05_desi_vs_tng_pps.pdf}
+\caption{Radial satellite quenched fraction profiles in TNG100-1 (Test, 3 orthogonal projections) versus DESI DR1 BGS ($0.01 \le z \le 0.10$, 32,163 satellites) across three host halo mass bins. Dotted vertical lines mark $R_{\mathrm{proj}}/R_{200}=1.0$, inside which the two profiles agree strongly ($r=0.942$) and beyond which DESI's color-dependent group-finder prior drives $f_Q \to 100\%$.}
+\label{fig:desi}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig07_tng300_and_survivor_bias.pdf}
+\caption{External validation and survivor-bias audit. (a) Zero-shot transfer of TNG100-1 survival models to TNG300-1 (filled symbols with 95\% FoF-bootstrap CI across 385 groups / 25 clusters) versus TNG100-1 held-out Test (open symbols) across F1--F3. (b) Forward-tracked $z=0.5 \to 0$ cohort ($N=1,974$ star-forming satellites) comparing Aalen--Johansen $\mathrm{CIF}_{\mathrm{quench}}(t)$ ($k=1$) and $\mathrm{CIF}_{\mathrm{disrupt}}(t)$ ($k=3$) against backward survivor-only $1 - S_{\mathrm{KM}}(t)$ (shaded survivor bias $-3.4$ percentage points at $5\,$Gyr).}
+\label{fig:ext}
+\end{figure}
+
+\FloatBarrier
+\section*{Acknowledgements}
+This work uses publicly released simulation data from the IllustrisTNG project (\href{https://www.tng-project.org/}{www.tng-project.org}) and observational group catalogs from the Dark Energy Spectroscopic Instrument (DESI) Data Release 1 (\href{https://data.desi.lbl.gov/doc/releases/dr1/}{data.desi.lbl.gov/doc/releases/dr1/}).
+
+\section*{Data and code availability}
+All analysis scripts, unit tests, configuration files, aggregate result tables, publication figures, and this LaTeX manuscript are publicly available at \href{https://github.com/iwasakida/SatelliteQuenchingSurvival}{https://github.com/iwasakida/SatelliteQuenchingSurvival}. Raw IllustrisTNG Group Catalogs, SubLink merger trees, and Merger History tables are available via the \href{https://www.tng-project.org/data/}{IllustrisTNG Public Data Release}, and the DESI DR1 BGS Group Catalog is available via the \href{https://data.desi.lbl.gov/doc/releases/dr1/vac/bgs-groups/}{DESI DR1 VAC archive}.
+
+\begin{thebibliography}{}
+\bibitem[Donnari et al.(2021)]{Donnari2021}
+Donnari M., et al., 2021, MNRAS, 500, 4004, \href{https://doi.org/10.1093/mnras/staa3006}{doi:10.1093/mnras/staa3006}
+
+\bibitem[Ishwaran et al.(2008)]{Ishwaran2008}
+Ishwaran H., Kogalur U. B., Blackstone E. H., Lauer M. S., 2008, Annals of Applied Statistics, 2, 841, \href{https://doi.org/10.1214/08-AOAS169}{doi:10.1214/08-AOAS169}
+
+\bibitem[Joshi et al.(2020)]{Joshi2020}
+Joshi G. D., et al., 2020, MNRAS, 496, 2673, \href{https://doi.org/10.1093/mnras/staa1668}{doi:10.1093/mnras/staa1668}
+
+\bibitem[Nelson et al.(2019)]{Nelson2019}
+Nelson D., et al., 2019, Computational Astrophysics and Cosmology, 6, 2, \href{https://doi.org/10.1186/s40668-019-0028-x}{doi:10.1186/s40668-019-0028-x}
+
+\bibitem[Oman \& Hudson(2016)]{Oman2016}
+Oman K. A., Hudson M. J., 2016, MNRAS, 463, 3083, \href{https://doi.org/10.1093/mnras/stw2195}{doi:10.1093/mnras/stw2195}
+
+\bibitem[Rhee et al.(2017)]{Rhee2017}
+Rhee J., Smith R., Choi H., Yi S. K., Jaff\'e Y., Candlish G., S\'anchez-J\'anssen R., 2017, ApJ, 843, 128, \href{https://doi.org/10.3847/1538-4357/aa6d6c}{doi:10.3847/1538-4357/aa6d6c}
+
+\bibitem[Rodriguez-Gomez et al.(2015)]{RodriguezGomez2015}
+Rodriguez-Gomez V., et al., 2015, MNRAS, 449, 49, \href{https://doi.org/10.1093/mnras/stv264}{doi:10.1093/mnras/stv264}
+
+\bibitem[Tinker(2021)]{Tinker2021}
+Tinker J. L., 2021, ApJ, 923, 154, \href{https://doi.org/10.3847/1538-4357/ac2aaa}{doi:10.3847/1538-4357/ac2aaa}
+
+\bibitem[Uno et al.(2011)]{Uno2011}
+Uno H., Cai T., Pencina M. J., D'Agostino R. B., Wei L. J., 2011, Statistics in Medicine, 30, 1105, \href{https://doi.org/10.1002/sim.4154}{doi:10.1002/sim.4154}
+
+\bibitem[Wetzel et al.(2013)]{Wetzel2013}
+Wetzel A. R., Tinker J. L., Conroy C., van den Bosch F. C., 2013, MNRAS, 432, 336, \href{https://doi.org/10.1093/mnras/stt469}{doi:10.1093/mnras/stt469}
+\end{thebibliography}
+\end{document}

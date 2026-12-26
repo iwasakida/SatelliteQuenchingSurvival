@@ -1,0 +1,10 @@
+=== TNG300-1 Snapshot 99 Eligible Satellites (log M* >= 9.5, log M200 >= 12.0) ===
+Total eligible satellites: 66,918 across 16,420 FoF groups
+  12-13: N_sat=20,871, N_fof=12,739
+  13-14: N_sat=28,717, N_fof=3,401
+  14+: N_sat=17,330, N_fof=280
+
+Selected external validation cohort: 2,012 satellites across 405 FoF groups (unique MPB targets incl. centrals: 2,417)
+  Selected 12-13: N_sat=512, N_fof=320
+  Selected 13-14: N_sat=500, N_fof=60
+  Selected 14+: N_sat=1000, N_fof=25

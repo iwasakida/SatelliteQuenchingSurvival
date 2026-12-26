@@ -1,0 +1,59 @@
+# SatelliteQuenchingSurvival 進捗・引き継ぎログ
+
+=== 2026-12-25 (担当フェーズ: 計画作成) ===
+[完了した作業]
+- テーマ33の研究計画書（RESEARCH_PLAN.md）とプロジェクト基盤を作成。
+
+=== 2026-12-26 (担当フェーズ: Phase 0 〜 Phase 6B 完了・Drive保管準備中) ===
+[完了した作業]
+- Phase 0: uv Python 3.12 環境構築（lifelines 0.30.3, scikit-survival 0.28.0, astropy 8.0.3 等）、文献照合（results/literature.md）。
+- Phase 1: TNG100-1 Snapshot 99 単一フィールド GroupCat（15項目）＋ merger_history.99.hdf5 取得（約 1.55 GB）、7,977 衛星・1,280 FoF 群を抽出。パイロット 100 衛星 MPB 監査で全 HDF5 スキーマ・サイズ（約 190 KB/件）を確認。
+- Phase 2: 生存時間・右側打ち切り・pre-quenched 分離・競合リスク判定ロジック（scripts/03_build_survival_table.py）と境界値ユニットテスト 7/7 通過（tests/test_survival_labels.py）。
+- Phase 3: 全 9,257 対象（7,977 衛星＋1,280 宿主中心）の SubLink MPB を 12 並列で取得（9,140 件成功、117 件 404 未連結、エラー 0 件、1.76 GB）。有効 7,826 衛星の生存表を構築し、リーク 0 の FoF 群層化分割（Train 4,605 / Val 1,642 / Test 1,579）を固定。
+- Phase 4 (Train/Val): ノンパラメトリックハザード推定・全 8 定義感度分析・7 生存モデル比較・競合リスク解析を完了（ゲート 4 通過）。
+- Phase 5: F1（3D+落下時）→ F2（z=0 3D）→ F3（投影位相空間）の劣化実験を Val で検証後、configs/main.yaml に凍結して Held-out Test を 1 回限り開封評価。
+- Phase 6A/6B: DESI DR1 BGS Group Catalog（低赤方偏移 32,163 衛星・10,722 群）との実観測照合（R/R200 < 1 で動径×ハロー質量静穏率 Pearson r = 0.942）および論文品質図表 5 枚（figures/fig01〜fig05.pdf/.png）を生成。
+
+[主な実測結果（Held-out Test: 1,371 at-risk 衛星 / 255 未知 FoF 群）]
+- 全標本（7,826 衛星）: pre-quenched 973 件（12.4%）、at-risk 6,853 件（クエンチング 3,191 件・46.6%、右側打ち切り 3,662 件・53.4%、環境主導 k=1: 3,134 件、合体随伴 k=2: 57 件・1.8%）。
+- ハザード形状: 初期 h(0.3 Gyr)=0.062 Gyr^-1 → ピーク 0.227 Gyr^-1（3.66 倍上昇、全 8 定義感度で 1.81〜7.71 倍と頑健）。高ガス比衛星は 14.0 倍上昇（中央生存時間 7.13 Gyr）、銀河団（log M200 >= 14）は中央生存時間 1.99 Gyr。
+- Cox 比例ハザード仮定: Schoenfeld 検定で 4/10 共変量が PH 仮定を棄却（p < 0.05）。
+- Held-out Test モデル比較（IPCW C-index [95% FoF ブートストラップ CI] / IBS）:
+  - F1 (3D + Infall): Baseline-Exp 0.500 / 0.1994, Cox-PH 0.811 [0.751, 0.828] / 0.1147, RSF 0.833 [0.776, 0.850] / 0.0951, Discrete-Hazard-HGB 0.836 [0.780, 0.855] / 0.0968
+  - F2 (z=0 3D): Discrete-Hazard-HGB 0.802 [0.756, 0.822] / 0.1190, RSF 0.801 / 0.1183
+  - F3 (投影位相空間のみ): RSF 0.800 [0.754, 0.817] / 0.1176, Discrete-Hazard-HGB 0.799 [0.751, 0.817] / 0.1176
+  - TNG PPS z=0 静穏分類器 (Test, 3 軸投影 4,737 件): AUROC = 0.8625, Brier = 0.1517
+- DESI DR1 BGS 照合: R/R200 < 1 で動径×ハロー質量プロファイル Pearson r = 0.942（MAE = 0.131）。R/R200 >= 1 では DESI 群ファインダーの色依存メンバーシップ事前分布により f_Q -> 100% となる観測選択効果を同定。
+
+[Phase 6C: Google Drive 保管・台帳更新・ローカル解放（2026-12-26 完了）]
+- Google Drive「研究データ」配下に `SatelliteQuenchingSurvival` フォルダー（ID: `14OkRUGvOGcf9TOiL-_Xv3gBjRbEEFPMp`）を作成し、検証済み ZIP 2 本を保存。
+  - `SatelliteQuenchingSurvival--snap99--0001.zip`（16 ファイル、315,549,218 bytes、Drive ID: `1wVhooiI7q5WY_WDVm2iw80EbfLyNjSxP`）
+  - `SatelliteQuenchingSurvival--mpb--0001.zip`（9,140 ファイル、692,385,888 bytes、Drive ID: `1ZarhQ7bnqI63o_13XvBl8FUCNEw5y-YG`）
+- `../データ保管/台帳/` へ両 JSON を記録し、Drive の「保管台帳・復元手順」（`1iARFo315V7SneUgW7ynQP8v5CgONJ9q3`）にも同期済み（ID: `1ieAJoC_o3WLOA5IimOgKMho-ip1qif7X`, `1Z68HasOKrgD6N18f3-PPVKY7QzF_ollN`）。
+- `python3 ../データ保管/復元.py` での検索一致と Drive 上のサイズ完全一致を確認したうえで、ローカルの重量生データ（`data/raw/snap99/`, `data/raw/mpb/` 計約 3.3 GB）および一時 ZIP を解放。軽量な `data/derived/`・`results/`・`figures/` はローカル保持。
+
+=== 2026-12-26 (担当フェーズ: Phase 7 深掘り診断・英語論文ドラフト完成) ===
+[完了した作業]
+- scripts/12_deep_diagnostics.py: Held-out Test での時刻別動的 AUC(t)（1〜6 Gyr、平均 DTH 0.9284 / RSF 0.9342）、5 分位較正曲線（Discrete-Hazard-HGB の平均較正誤差 1.4〜2.1%、RSF 2.1〜4.0% より約 2 倍高較正）、置換特徴量重要度（fgas_infall ΔC=0.117, log_m200_infall ΔC=0.098, z_infall ΔC=0.053, log_mbh_infall ΔC=0.038）、学習済み条件付きハザード曲線 h(t|x) を算出。
+- scripts/13_desi_pps_audit.py: DESI DR1 BGS の R/R200 < 1 内の視線速度軸バイアスを監査。固定 M200 ビン内で DESI は |Δv|/σ > 1 で f_Q が急上昇（70〜83%）するのに対し TNG100-1 は単調減少することを定量化し、群ファインダーの色依存事前分布が動径だけでなく速度翼にも効いていることを特定（固定 M200 速度ビン相関 r = 0.636、動径ビン相関 r = 0.942）。
+- figures/fig06_calibration_and_importance.pdf (.png) を追加生成し、fig01〜fig06 全図を目視確認・凡例重なり修正済み。
+- paper/manuscript.tex, paper/references.bib, paper/README.md を執筆し、scripts/14_verify_manuscript.py で全数値と図リンクを CSV と自動照合。
+
+=== 2026-12-26 (担当フェーズ: Phase 8 拡張② TNG300-1 外部検証 ＋ 拡張① z=0.5 前方追跡・Drive保管完了) ===
+[完了した作業]
+- 拡張②（TNG300-1 ゼロショット外部検証）: scripts/15_tng300_inventory.py, scripts/16_tng300_mpb_and_eval.py を実行。66,918 適格衛星（16,420 FoF 群、280 銀河団）から層化抽出した 1,992 有効衛星・385 FoF 群（25 独立銀河団含む、at-risk 1,550 件、イベント 846 件）で TNG100-1 学習済みモデルをゼロショット評価。
+  - F1: Discrete-Hazard-HGB C-index = 0.8313 [0.817, 0.845] / IBS = 0.1077、RSF 0.8312 / 0.1080（Cox-PH 0.7910 [0.775, 0.807] を 95% CI 非重複で有意上回り）。
+  - F3 (PPS): Discrete-Hazard-HGB 0.7835 [0.763, 0.803] / IBS = 0.1222（F2 3D 0.780 からの劣化ゼロ）。
+  - ノンパラメトリック中央生存時間: [12,13) 8.96 Gyr、[13,14) 4.95 Gyr、25 銀河団 2.24 Gyr（初期比 4.30 倍上昇）。
+- 拡張①（TNG100-1 z=0.5 前方追跡・破壊競合リスク k=3 & 生存バイアス定量化）: scripts/17_z05_forward_cohort.py を実行。Snap 67 (z=0.50) 星形成衛星 1,974 銀河・640 FoF 群の Main Descendant Branch を z=0（Δt=5.18 Gyr）まで前方追跡。
+  - 転帰: 衛星としてクエンチング (k=1) 1,349 件 (68.3%)、星形成中に中心合流・破壊 (k=3) 147 件 (7.4%)、z=0 まで星形成継続 (k=0) 478 件 (24.2%)。z=0 衛星生存率 71.4% (1,409/1,974)。
+  - Δt=5.0 Gyr での生存バイアス: 前方 CIF_quench = 0.656（CIF_disrupt = 0.074）に対し、z=0 生存者のみ 1 - S_KM = 0.622 → 生存バイアスは -0.034（-3.4 ポイント）と軽微であることを実証。
+- 図 7（figures/fig07_tng300_and_survivor_bias.pdf/.png）を作成・目視確認し、paper/manuscript.tex・paper/README.md に統合。scripts/14_verify_manuscript.py で全数値と全 7 図の整合性を自動検証通過。
+- Google Drive 保管・台帳更新・ローカル解放:
+  - `SatelliteQuenchingSurvival--tng300--0001.zip`（2,405 ファイル、731,660,624 bytes、Drive ID: `19r6RRgldggpmH2TF8G7LDF--TqK8YqLp`）
+  - `SatelliteQuenchingSurvival--snap67_fwd--0001.zip`（1,982 ファイル、2,205,288,917 bytes、Drive ID: `1A-PUtHvA6sQRpoUZ2VoWLuCpLGIgTSHa`）
+  - 両 JSON を `../データ保管/台帳/` および Drive「保管台帳・復元手順」へ同期し、バイト数完全一致と復元検索を確認後、ローカルの重量生データ（計約 10.5 GB）を解放。
+
+[次のAIが最初に実行すること（投稿準備フェーズ）]
+1. Overleaf または TeX 環境で paper/manuscript.tex + paper/references.bib + figures/fig01〜fig07.pdf をコンパイルし、最終レイアウトを確認する。
+2. 投稿先（MNRAS / ApJ 等）の体裁・著者情報・謝辞（IllustrisTNG & DESI DR1）を整える。
