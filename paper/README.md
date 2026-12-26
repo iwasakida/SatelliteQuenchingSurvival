@@ -1,7 +1,6 @@
 # Paper and Figures
 
-- [LaTeX Manuscript](manuscript.tex) · [BibTeX References](references.bib) · [Project README](../README.md)
-- Note: No local `pdflatex` / `tectonic` binary is installed on this Mac mini; `manuscript.tex` + `references.bib` + `../figures/*.pdf` are ready to compile directly on Overleaf or any standard TeX Live installation (`pdflatex manuscript && bibtex manuscript && pdflatex manuscript && pdflatex manuscript`).
+- **[Open Manuscript PDF](manuscript.pdf)** · [LaTeX Source](manuscript.tex) · [BibTeX References](references.bib) · [Project README](../README.md) · [日本語 README](../README.ja.md)
 
 | Figure | File | Description |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 [English](README.md) | [日本語 (Japanese)](README.ja.md)
 
-> **論文へのクイックアクセス：** [**英語論文 LaTeX 原稿 (`paper/manuscript.tex`)**](paper/manuscript.tex) · [**論文・図表一覧 (`paper/README.md`)**](paper/README.md) · [**参考文献 BibTeX (`paper/references.bib`)**](paper/references.bib)
+> **論文へのクイックアクセス：** [**論文 PDF を開く (`paper/manuscript.pdf`)**](paper/manuscript.pdf) · [**LaTeX 原稿 (`paper/manuscript.tex`)**](paper/manuscript.tex) · [**論文・図表一覧 (`paper/README.md`)**](paper/README.md) · [**参考文献 BibTeX (`paper/references.bib`)**](paper/references.bib)
 
 銀河群・銀河団へ落下した衛星銀河が星形成を停止（クエンチング）するまでの**瞬間停止率（ハザード関数）**を、IllustrisTNG（TNG100-1・TNG300-1）の生存時間解析および競合リスク解析によって推定し、観測可能な投影位相空間からの復元限界と DESI DR1 BGS Group Catalog との整合性を検証した研究リポジトリです。
 
