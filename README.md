@@ -1,5 +1,9 @@
 # Satellite Quenching Survival
 
+[English](README.md) | [日本語 (Japanese)](README.ja.md)
+
+> **Paper (Quick Access):** [**LaTeX Manuscript (`paper/manuscript.tex`)**](paper/manuscript.tex) · [**Paper & Figure Index (`paper/README.md`)**](paper/README.md) · [**BibTeX (`paper/references.bib`)**](paper/references.bib)
+
 Survival analysis and competing-risks estimation of the quenching hazard function of satellite galaxies in IllustrisTNG (TNG100-1 & TNG300-1) and observational validation with the DESI DR1 BGS Group Catalog.
 
 ## Key Results
