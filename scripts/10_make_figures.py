@@ -125,7 +125,7 @@ def fig03_competing_risks() -> None:
 
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2), sharex=True)
     for col_idx, (cause, title, plbl) in enumerate([
-        (1, "Environmental quenching (non-merger)", "(a)"),
+        (1, "Quenching outside the merger window", "(a)"),
         (2, r"Merger-associated quenching ($\pm 0.5$ Gyr)", "(b)"),
     ]):
         ax = axes[col_idx]
@@ -141,7 +141,7 @@ def fig03_competing_risks() -> None:
         ax.set_xlim(0.0, 8.0)
         ax.set_ylim(bottom=0.0)
         ax.legend(frameon=False, loc="upper left")
-        ax.text(0.03, 0.94, plbl, transform=ax.transAxes, fontweight="bold", va="top")
+        ax.text(0.92, 0.94, plbl, transform=ax.transAxes, fontweight="bold", va="top")
 
     fig.tight_layout()
     save_fig(fig, "fig03_competing_risks_cif")
@@ -339,10 +339,10 @@ def fig07_tng300_and_survivor_bias() -> None:
     ax = axes[1]
     t = sb["t_since_z05_gyr"]
     ax.plot(t, sb["cif_quench_forward"], color=COLORS[1], linestyle="-", lw=2.1, label=r"Forward $\mathrm{CIF}_{\mathrm{quench}}(t)$ ($k=1$)")
-    ax.plot(t, sb["quench_prob_survivor_only"], color=COLORS[2], linestyle="--", lw=1.9, label=r"Backward survivor-only $1 - S_{\mathrm{KM}}(t)$")
+    ax.plot(t, sb["quench_prob_survivor_only"], color=COLORS[2], linestyle="--", lw=1.9, label=r"Continuous tracks: $1 - S_{\mathrm{KM}}(t)$")
     ax.plot(t, sb["quench_prob_cause_specific"], color=COLORS[0], linestyle=":", lw=1.7, label=r"Cause-specific $1 - S_{\mathrm{CS}}(t)$")
-    ax.plot(t, sb["cif_disrupt_forward"], color=COLORS[3], linestyle="-.", lw=1.9, label=r"Forward $\mathrm{CIF}_{\mathrm{disrupt}}(t)$ ($k=3$)")
-    ax.fill_between(t, sb["quench_prob_survivor_only"], sb["cif_quench_forward"], color=COLORS[1], alpha=0.14, label=r"Survivor bias ($-3.4$ pp at 5 Gyr)")
+    ax.plot(t, sb["cif_disrupt_forward"], color=COLORS[3], linestyle="-.", lw=1.9, label=r"Tracking discontinuity ($k=3$)")
+    ax.fill_between(t, sb["quench_prob_survivor_only"], sb["cif_quench_forward"], color=COLORS[1], alpha=0.14, label=r"Conditional minus full at 5 Gyr ($-3.4$ pp)")
     ax.set_xlabel(r"Time since $z=0.5$ ($\Delta t$) [Gyr]")
     ax.set_ylabel("Cumulative event probability")
     ax.set_xlim(0.0, 5.1)

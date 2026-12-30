@@ -1,0 +1,59 @@
+{
+  "CI95": [
+    [
+      0.6263630370709482,
+      0.06286457454957159,
+      0.5794421224637265,
+      -0.05280866440832958
+    ],
+    [
+      0.68498286475852,
+      0.08746933463796476,
+      0.6613952461549784,
+      -0.017238005774123908
+    ]
+  ],
+  "censor_prior_to_5": 0,
+  "censor_time_gyr": 5.216148812339847,
+  "counts": [
+    1974,
+    1295,
+    147,
+    1409,
+    877
+  ],
+  "estimands": [
+    "forward quench fraction <=5 Gyr",
+    "forward proxy loss <=5 Gyr",
+    "quench fraction conditional on heuristic survivor",
+    "conditional minus forward"
+  ],
+  "groups": 640,
+  "input_sha256": {
+    "data/derived/z05_forward_survival.parquet": "d54b6a76f8e6111f41dc8c2e9447df2b6a2b9a67827dde7801149dc59b51a1eb",
+    "results/z05_survivor_bias_curves.csv": "744e08ddad2b7f876e7d9fa166e708b0b407d4feb0f734dbeadea4e049f73a1c",
+    "scripts/17_z05_forward_cohort.py": "53a70e134f3f1a6600870222f0e991688837e3f4f06138493121f44d31cabeb2"
+  },
+  "limitations": "Heuristic tracking flag does not require satellite at z=0; loss proxy not confirmed disruption; quench not necessarily satellite; conditional and marginal estimands differ. Group bootstrap diagnostic of fixed labels, not uncertainty in classifications.",
+  "n": 1974,
+  "point": [
+    0.6560283687943262,
+    0.07446808510638298,
+    0.6224272533711852,
+    -0.03360111542314104
+  ],
+  "replicates": 2000,
+  "seed": 20261226,
+  "survival_by_code": {
+    "0": {
+      "True": 478
+    },
+    "1": {
+      "False": 418,
+      "True": 931
+    },
+    "3": {
+      "False": 147
+    }
+  }
+}
